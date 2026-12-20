@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>拳王擂台｜剪刀石頭布</title>
+<style>
+:root{--gold:#ffd66b;--red:#e84b4b;--ink:#15192c;--panel:#242b48}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#fff;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;background:radial-gradient(circle at 50% 10%,#49527c 0,#202743 42%,#101426 100%);display:flex;justify-content:center;padding:22px}
+.wrap{width:min(980px,100%)}
+header{text-align:center;margin-bottom:18px}
+.kicker{color:var(--gold);letter-spacing:5px;font-size:13px;font-weight:800}
+h1{font-size:clamp(32px,6vw,54px);margin:5px 0;text-shadow:0 5px 0 #8a3c37,0 10px 24px #0008}
+.subtitle{color:#c7cee5;font-size:14px}
+.arena{position:relative;overflow:hidden;border:5px solid #d6a84e;border-radius:26px;background:linear-gradient(180deg,#394465 0%,#252e4d 48%,#1c233b 100%);box-shadow:0 18px 45px #0008,inset 0 0 0 3px #fff2;padding:22px}
+.arena:before,.arena:after{content:"";position:absolute;top:0;bottom:0;width:12px;background:repeating-linear-gradient(180deg,#d9ad57 0 18px,#7e4c2b 18px 36px);opacity:.75}
+.arena:before{left:0}.arena:after{right:0}
+.lights{display:flex;justify-content:center;gap:12px;margin:-5px 0 14px}
+.lights i{width:10px;height:10px;border-radius:50%;background:#ffe69b;box-shadow:0 0 12px #ffd66b}
+.scoreboard{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center}
+.player{background:#11182bc9;border:1px solid #ffffff2c;border-radius:17px;padding:13px;text-align:center}
+.player .name{font-size:14px;color:#c5cee7}.money{font-size:clamp(22px,4vw,30px);font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums;margin:3px 0}
+.vs{font-weight:1000;color:#ffdf8d;font-size:24px;text-shadow:0 2px 10px #ffb32c}
+.table{margin:18px auto 10px;max-width:690px;min-height:210px;border-radius:50%;border:10px solid #d9b66b;background:radial-gradient(ellipse at 50% 35%,#3f987b,#17634f 70%,#104333);box-shadow:inset 0 0 0 5px #ffffff26,0 9px 0 #805a36,0 18px 25px #0006;display:flex;align-items:center;justify-content:space-around;padding:24px 8%;position:relative}
+.hand{font-size:clamp(56px,10vw,92px);filter:drop-shadow(0 8px 4px #0005);transition:transform .2s}
+.hand.shake{animation:shake .55s ease-in-out 2}
+@keyframes shake{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-17px) rotate(-12deg)}50%{transform:translateY(0) rotate(12deg)}75%{transform:translateY(-10px) rotate(-8deg)}}
+.handlabel{position:absolute;bottom:22px;font-size:13px;color:#e7fff4;font-weight:700;letter-spacing:1px}
+.center-mark{font-size:22px;font-weight:1000;color:#ffe9ae;text-shadow:0 2px 5px #0008}
+.status{text-align:center;min-height:54px;margin:8px 0 12px}
+#result{font-size:clamp(21px,4vw,29px);font-weight:900;color:#ffe18b}
+#detail{font-size:13px;color:#d1d9ef;margin-top:3px}
+.controls{background:#11182bc9;border:1px solid #ffffff26;border-radius:18px;padding:16px;margin-top:14px}
+.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px}
+label{font-size:13px;color:#d6def3}
+select,input{background:#252e4d;color:#fff;border:1px solid #68769b;border-radius:9px;padding:9px 11px;font:inherit}
+input{width:110px}
+.buttons{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:15px 0 5px}
+.move{border:0;border-radius:16px;padding:13px 20px;min-width:125px;color:#1c2033;background:linear-gradient(180deg,#fff4ce,#e4b85b);font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 5px 0 #9c6b2c,0 9px 15px #0005;transition:.12s}
+.move span{display:block;font-size:34px;margin-bottom:3px}
+.move:hover{transform:translateY(-3px);filter:brightness(1.08)}.move:active{transform:translateY(3px);box-shadow:0 2px 0 #9c6b2c}
+.move:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.action{background:#384465;color:#fff;border:1px solid #7885a7;border-radius:10px;padding:9px 15px;font-weight:700;cursor:pointer}
+.action:hover{background:#4a587d}
+.history{margin-top:15px;background:#11182bc9;border:1px solid #ffffff26;border-radius:18px;padding:14px}
+.history h3{margin:0 0 9px;color:#ffe19a;font-size:15px}
+#logs{max-height:115px;overflow:auto;font-size:13px;color:#d4dcef;line-height:1.8}
+.logline{border-bottom:1px solid #ffffff12;padding:3px 0}
+.foot{text-align:center;color:#aeb8d3;font-size:12px;margin:14px 0}
+@media(max-width:560px){body{padding:10px}.arena{padding:17px 13px}.table{min-height:175px;padding:20px 5%;border-width:7px}.move{min-width:90px;padding:10px 12px}.scoreboard{gap:6px}.player{padding:10px 5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="kicker">ROCK · PAPER · SCISSORS</div><h1>🥊 拳王擂台</h1><div class="subtitle">出拳決勝負，挑戰你的反應與運氣！</div></header>
+<main class="arena">
+  <div class="lights"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="scoreboard">
+    <div class="player"><div class="name" id="p1name">玩家 1</div><div class="money" id="p1money">$10,000</div><div class="name">目前餘額</div></div>
+    <div class="vs">VS</div>
+    <div class="player"><div class="name" id="p2name">電腦對手</div><div class="money" id="p2money">$10,000</div><div class="name">目前餘額</div></div>
+  </div>
+  <div class="table">
+    <div class="hand" id="hand1">✊</div><div class="center-mark">VS</div><div class="hand" id="hand2">✊</div>
+    <div class="handlabel" style="left:18%">玩家 1</div><div class="handlabel" style="right:18%" id="opponentLabel">電腦</div>
+  </div>
+  <div class="status"><div id="result">準備好了嗎？</div><div id="detail">選擇出拳並設定下注金額，開始對決！</div></div>
+  <section class="controls">
+    <div class="row">
+      <label for="players">遊戲人數</label><select id="players"><option value="1">1 人（對戰電腦）</option><option value="2">2 人（雙人輪流）</option></select>
+      <label for="bet">下注金額</label><input id="bet" type="number" min="1" max="10000" step="100" value="500">
+    </div>
+    <div class="buttons">
+      <button class="move" data-move="rock"><span>✊</span>石頭</button>
+      <button class="move" data-move="paper"><span>✋</span>布</button>
+      <button class="move" data-move="scissors"><span>✌️</span>剪刀</button>
+    </div>
+    <div class="row"><button class="action" id="sound">🔊 音效：開</button><button class="action" id="reset">↻ 重新開始</button></div>
+  </section>
+  <section class="history"><h3>📜 對戰紀錄</h3><div id="logs">尚無紀錄，來一場精彩對決吧！</div></section>
+</main>
+<div class="foot">本遊戲使用虛擬點數，僅供娛樂，不涉及真實貨幣交易。</div>
+</div>
+<script>
+const icons={rock:"✊",paper:"✋",scissors:"✌️"},names={rock:"石頭",paper:"布",scissors:"剪刀"};
+let balances=[10000,10000],round=0,turn=1,firstMove=null,muted=false,busy=false,audio=null;
+const $=id=>document.getElementById(id);
+function tone(freq,duration=.12,type="sine",vol=.06){if(muted)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+duration)}catch(e){}}
+function sound(kind){if(kind==="count"){[0,1,2].forEach((n)=>setTimeout(()=>tone(380+n*110,.09,"square",.035),n*180))}else if(kind==="win"){[523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,.22),i*120))}else if(kind==="lose"){[330,260,190].forEach((f,i)=>setTimeout(()=>tone(f,.2,"triangle"),i*140))}else if(kind==="draw"){tone(440,.18);setTimeout(()=>tone(440,.18),180)}else tone(250,.08,"square",.025)}
+function update(){ $("p1money").textContent="$"+balances[0].toLocaleString("en-US");$("p2money").textContent="$"+balances[1].toLocaleString("en-US");}
+function log(msg){const el=$("logs");if(el.textContent.startsWith("尚無"))el.textContent="";const d=document.createElement("div");d.className="logline";d.textContent=msg;el.prepend(d)}
+function setNames(){const two=$("players").value==="2";$("p2name").textContent=two?"玩家 2":"電腦對手";$("opponentLabel").textContent=two?"玩家 2":"電腦";$("detail").textContent=two?"雙人模式：玩家 1 先出拳，再由玩家 2 出拳。":"選擇出拳並設定下注金額，開始對決！";$("result").textContent="準備好了嗎？";$("hand1").textContent="✊";$("hand2").textContent="✊";turn=1;firstMove=null;refreshButtons()}
+function refreshButtons(){document.querySelectorAll(".move").forEach(b=>b.disabled=busy||(balances[turn-1]<=0)||($("players").value==="2"&&balances[1]<=0));}
+function play(move){
+ if(busy)return;
+ const two=$("players").value==="2",bet=Math.floor(Number($("bet").value));
+ if(!Number.isFinite(bet)||bet<1){$("result").textContent="請輸入有效下注金額";sound("bad");return}
+ if(bet>balances[turn-1]){$("result").textContent=`玩家 ${turn} 餘額不足！`;sound("bad");return}
+ if(two&&turn===1){firstMove=move;$("hand1").textContent=icons[move];$("hand2").textContent="❔";$("result").textContent="玩家 1 已出拳";$("detail").textContent="請交給玩家 2，選擇你的出拳。";turn=2;refreshButtons();sound("tap");return}
+ const p1=two?firstMove:move,p2=two?move:["rock","paper","scissors"][Math.floor(Math.random()*3)];
+ const bet1=two?Math.min(bet,balances[0]):bet,bet2=two?Math.min(bet,balances[1]):bet;
+ busy=true;refreshButtons();$("hand1").classList.add("shake");$("hand2").classList.add("shake");$("result").textContent="石頭⋯布⋯剪刀！";$("detail").textContent="";sound("count");
+ setTimeout(()=>{
+  $("hand1").classList.remove("shake");$("hand2").classList.remove("shake");$("hand1").textContent=icons[p1];$("hand2").textContent=icons[p2];
+  let winner=p1===p2?0:((p1==="rock"&&p2==="scissors")||(p1==="paper"&&p2==="rock")||(p1==="scissors"&&p2==="paper")?1:2);
+  let message,detail;
+  if(winner===0){message="平手！";detail="雙方平手，不扣除點數。";sound("draw")}
+  else if(winner===1){balances[0]+=bet2;balances[1]-=bet2;message=two?"玩家 1 獲勝！":"你贏了！";detail=`玩家 1 獲得 ${bet2.toLocaleString()} 點。`;sound("win")}
+  else{balances[0]-=bet1;balances[1]+=bet1;message=two?"玩家 2 獲勝！":"電腦獲勝！";detail=`玩家 1 損失 ${bet1.toLocaleString()} 點。`;sound("lose")}
+  $("result").textContent=message;$("detail").textContent=`玩家 1：${names[p1]}　｜　${two?"玩家 2":"電腦"}：${names[p2]}　｜　${detail}`;
+  round++;log(`第 ${round} 局｜${names[p1]} vs ${names[p2]}｜${message}（下注 ${bet.toLocaleString()}）`);
+  update();busy=false;turn=1;firstMove=null;
+  if(balances[0]<=0||balances[1]<=0){$("result").textContent=balances[0]<=0?"玩家 1 點數用完！":"對手點數用完！";$("detail").textContent="請按「重新開始」再玩一局。"}
+  refreshButtons();
+ },850);
+}
+document.querySelectorAll(".move").forEach(b=>b.addEventListener("click",()=>play(b.dataset.move)));
+$("players").addEventListener("change",setNames);
+$("sound").addEventListener("click",()=>{muted=!muted;$("sound").textContent=muted?"🔇 音效：關":"🔊 音效：開";if(!muted)tone(660)});
+$("reset").addEventListener("click",()=>{balances=[10000,10000];round=0;turn=1;firstMove=null;busy=false;$("logs").textContent="尚無紀錄，來一場精彩對決吧！";$("bet").value=500;update();setNames();tone(660)});
+update();setNames();
+</script>
+</body>
+</html>

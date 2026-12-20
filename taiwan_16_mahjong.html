@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>台灣16張麻將｜電動麻將桌</title>
+<style>
+:root{--felt:#07543d;--felt2:#043b2c;--gold:#e5c47b;--ink:#17231d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 20%,#203f32,#071710 78%);color:#f8f3e8;font-family:system-ui,"Noto Sans TC",sans-serif;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 20px;background:#061710df;border-bottom:1px solid #ffffff24}
+h1{font-size:clamp(20px,3vw,29px);margin:0;letter-spacing:1px}.muted{font-size:12px;color:#c6d8cc}.money{color:#f2d58c;font-weight:850}
+main{max-width:1250px;margin:auto;padding:13px}
+button,select{font:inherit}button{border:0;border-radius:9px;padding:9px 14px;background:var(--gold);color:#302719;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #98753b}button:hover{filter:brightness(1.07);transform:translateY(-1px)}button:disabled{opacity:.4;cursor:not-allowed;transform:none}.ghost{background:#174331;color:#f8f1df;border:1px solid #d7c18177;box-shadow:none}.danger{background:#873b37;color:white;box-shadow:0 3px 0 #51231f}
+.toolbar{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.toolbar label{font-size:13px;color:#d9e5dc}.toolbar select{background:#f5efdf;border:0;border-radius:7px;padding:8px}
+.table{position:relative;min-height:590px;border:12px solid #69452d;border-radius:32px;background:radial-gradient(ellipse,#0d7651 0%,#07533a 68%,#043929 100%);box-shadow:inset 0 0 0 3px #bd9251,0 18px 40px #0008;overflow:hidden;padding:12px}
+.table:before{content:"";position:absolute;inset:11px;border:1px solid #dfc88c55;border-radius:22px;pointer-events:none}
+.brand{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:700 21px Georgia,serif;letter-spacing:5px;color:#f0d493;text-shadow:0 2px 5px #00301e;white-space:nowrap;opacity:.8}
+.center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(55%,520px);text-align:center;z-index:1}
+.status{display:inline-block;background:#002b1daa;border:1px solid #d9c18477;border-radius:22px;padding:7px 14px;font-size:14px;min-height:34px}
+.discards{min-height:145px;display:flex;justify-content:center;align-content:center;align-items:center;flex-wrap:wrap;gap:4px;padding:10px;margin-top:8px;background:#002b1e55;border:1px solid #e0ca8a33;border-radius:12px}
+.seat{position:absolute;z-index:2;text-align:center;min-width:150px}.seat .nm{font-weight:850;text-shadow:0 2px 3px #001}.seat.active .nm{color:#ffe29a}.seat.active .nm:after{content:" ●";font-size:10px;color:#9cf2b7}.seat .meta{font-size:11px;color:#d4e2d8;margin-top:2px}
+.seat.top{top:14px;left:50%;transform:translateX(-50%)}.seat.left{left:12px;top:47%;transform:translateY(-50%)}.seat.right{right:12px;top:47%;transform:translateY(-50%)}.seat.bottom{bottom:12px;left:50%;transform:translateX(-50%)}
+.backrow{display:flex;justify-content:center;margin-top:5px}.back{width:17px;height:25px;margin-left:-8px;border:1px solid #f3dda6;border-radius:3px;background:repeating-linear-gradient(45deg,#8d2631,#8d2631 3px,#ead9b5 3px,#ead9b5 4px)}
+.tile{width:clamp(31px,3.5vw,43px);height:clamp(43px,4.8vw,57px);background:linear-gradient(145deg,#fffef8,#e5e0d1);border:1px solid #b8b3a5;border-radius:5px;box-shadow:0 2px 3px #0018;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#b5212a;font-weight:900;line-height:1.03;user-select:none;position:relative}
+.tile .sym{font-size:clamp(17px,2vw,23px)}.tile .small{font-size:9px;color:#4c514b;margin-top:2px}.tile.bamboo{color:#16734a}.tile.dot{color:#245c9a}.tile.wind{color:#2e4f8d}.tile.dragon{color:#b3232d}.tile.flower{color:#b37a18}
+.hand-wrap{margin-top:12px;background:#09271e;border:1px solid #c7ad6b66;border-radius:13px;padding:11px}
+.hand-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.hand-head h3,.panel h3{font-size:15px;color:#f1d796;margin:0}
+.hand{display:flex;justify-content:center;align-items:flex-end;gap:3px;overflow-x:auto;padding:12px 3px 8px;min-height:82px}
+.hand .tile{flex:0 0 auto;cursor:pointer;transition:transform .13s}.hand .tile:hover{transform:translateY(-5px)}.hand .tile.sel{transform:translateY(-12px);outline:3px solid #f1ce73;z-index:3}
+.actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.panel{background:#09271e;border:1px solid #c7ad6b66;border-radius:13px;padding:12px}.panel h3{margin-bottom:8px}
+.log{font-size:12px;color:#cbd9ce;line-height:1.65;max-height:105px;overflow:auto}.rules{font-size:12px;color:#d0ddd4;line-height:1.6}
+.overlay{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:10;padding:18px}.modal{width:min(480px,100%);background:#0b2e22;border:2px solid #c6a762;border-radius:18px;padding:22px;text-align:center;box-shadow:0 18px 60px #0009}.modal h2{color:#f1d796;margin:0 0 8px}.modal p{color:#d7e2d8;line-height:1.65}.modal button{margin:5px}.hidden{display:none!important}
+@media(max-width:700px){.table{min-height:560px;border-width:8px}.center{width:66%;top:48%}.seat{min-width:95px}.seat.left{left:1px}.seat.right{right:1px}.seat .meta{font-size:10px}.brand{font-size:15px;letter-spacing:2px}.tile{width:29px;height:42px}.hand{justify-content:flex-start}.panels{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><div><h1>🀄 台灣16張麻將</h1><div class="muted">TAIWANESE MAHJONG · 電動麻將桌</div></div><div class="muted">我的資金 <span class="money" id="cashTop">10,000</span></div></header>
+<main>
+<div class="toolbar">
+<label>玩家人數 <select id="humans"><option value="1">1 位真人＋3 位電腦</option><option value="2">2 位真人＋2 位電腦</option><option value="3">3 位真人＋1 位電腦</option><option value="4">4 位真人</option></select></label>
+<label>底注 <select id="stake"><option value="100">100</option><option value="200" selected>200</option><option value="500">500</option><option value="1000">1,000</option></select></label>
+<button id="new" class="ghost">重新開局</button><button id="sound">🔊 音效開</button>
+</div>
+<section class="table">
+<div class="brand">♣ TAIWAN MAHJONG ♦</div>
+<div id="seat0" class="seat bottom"></div><div id="seat1" class="seat right"></div><div id="seat2" class="seat top"></div><div id="seat3" class="seat left"></div>
+<div class="center"><div class="status" id="status">請開始新局</div><div class="discards" id="discards"></div><div class="muted" id="wallInfo">牌牆剩餘 84 張</div></div>
+</section>
+<section class="hand-wrap"><div class="hand-head"><h3 id="handTitle">你的手牌</h3><span class="muted" id="handCount">16 張</span></div><div class="hand" id="hand"></div><div class="actions"><button id="discard">打出選取牌</button><button id="win" class="ghost">自摸胡牌</button><button id="sort" class="ghost">整理手牌</button></div></section>
+<div class="panels"><section class="panel"><h3>對局資訊</h3><div class="rules" id="info">台灣16張麻將：每位玩家起手16張，輪到時摸一張成17張，再打出一張。胡牌需五組順子／刻子／槓子加一對將。</div></section><section class="panel"><h3>遊戲紀錄</h3><div class="log" id="log">歡迎來到電動麻將桌！</div></section></div>
+</main>
+<div class="overlay" id="intro"><div class="modal"><h2>🀄 台灣16張麻將</h2><p>四個座位，可設定 1 至 4 位真人玩家，其餘由電腦補足。每位玩家初始資金 10,000 點。輪到你時摸牌、選牌並打出。</p><p class="muted">本版本提供基本摸牌、打牌、自摸胡牌與電腦輪流出牌。吃碰槓、花牌補花及完整台灣台數計分尚未加入。</p><button id="start">進入麻將桌</button></div></div>
+<div class="overlay hidden" id="result"><div class="modal"><h2 id="resultHead">胡牌！</h2><p id="resultText"></p><button id="again">再玩一局</button><button class="ghost" id="dismiss">關閉</button></div></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const suits=['萬','條','筒'], honors=['東','南','西','北','中','發','白'], flowers=['春','夏','秋','冬','梅','蘭','竹','菊'];
+const names={m:'萬',b:'條',d:'筒'};
+let wall=[],hands=[[],[],[],[]],discards=[[],[],[],[]],cash=[10000,10000,10000,10000],melds=[0,0,0,0],humans=1,turn=0,selected=null,stake=200,sound=true,busy=false,over=false,round=0;
+function tile(id,kind,label,rank=0){return {id,kind,label,rank}}
+function makeWall(){let a=[],id=0;for(let k of ['m','b','d'])for(let n=1;n<=9;n++)for(let q=0;q<4;q++)a.push(tile(id++,k,''+n+names[k],n));for(let n of honors)for(let q=0;q<4;q++)a.push(tile(id++,'h',n));for(let n of flowers)a.push(tile(id++,'f',n));return a}
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function sort(a){a.sort((x,y)=>{let order={m:0,b:1,d:2,h:3,f:4};return order[x.kind]-order[y.kind]||x.rank-y.rank||x.label.localeCompare(y.label,'zh-Hant')})}
+function soundFx(f=500,d=.06,type='triangle'){if(!sound)return;try{let C=window.AudioContext||window.webkitAudioContext,c=soundFx.c||(soundFx.c=new C()),o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.06,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+d);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+d)}catch(e){}}
+function log(t){$('log').innerHTML=t+'<br>'+$('log').innerHTML}
+function face(t){let cls=t.kind==='m'?'':' '+({b:'bamboo',d:'dot',h:'wind',f:'flower'}[t.kind]||'');let sym=t.kind==='m'?t.rank:t.kind==='b'?'♣':t.kind==='d'?'●':t.label;let small=t.kind==='m'?'萬':t.kind==='b'?'條':t.kind==='d'?'筒':t.kind==='h'?'字':'花';return `<div class="tile${cls}" data-id="${t.id}"><span class="sym">${sym}</span><span class="small">${small}</span></div>`}
+function render(){ $('cashTop').textContent=cash[0].toLocaleString();for(let p=0;p<4;p++){let el=$('seat'+p);el.className='seat '+['bottom','right','top','left'][p]+(p===turn&&!over?' active':'');let label=p<humans?(p===0?'玩家一（你）':'玩家'+(p+1)):'電腦'+(p-humans+1);el.innerHTML=`<div class="nm">${label}</div><div class="meta">${hands[p].length} 張 · $${cash[p].toLocaleString()}</div><div class="backrow">${p<humans&&p===turn?'':Array.from({length:Math.min(hands[p].length,16)},()=>'<span class="back"></span>').join('')}</div>`}
+let show=turn<humans&&!over; $('handTitle').textContent=show?(turn===0?'你的手牌':'玩家'+(turn+1)+'的手牌'):'手牌';$('handCount').textContent=hands[turn].length+' 張';$('hand').innerHTML=show?hands[turn].map(t=>face(t).replace('class="tile','class="tile'+(selected===t.id?' sel':''))).join(''):'<span class="muted">電腦思考中…</span>';
+$('hand').querySelectorAll('.tile').forEach(el=>el.onclick=()=>{selected=+el.dataset.id;soundFx(650,.03);render()});
+$('discards').innerHTML=discards.flat().slice(-24).map(t=>face(t)).join('');$('wallInfo').textContent='牌牆剩餘 '+wall.length+' 張';$('status').textContent=over?'本局結束':(turn<humans?(turn===0?'輪到你：請摸牌／打牌':'輪到玩家'+(turn+1)):'電腦正在思考…');
+$('discard').disabled=over||turn>=humans||!hands[turn].some(t=>t.id===selected);$('win').disabled=over||turn>=humans||!isWin(hands[turn]);$('sort').disabled=over||turn>=humans}
+function countsFor(a){let m={};a.filter(t=>t.kind!=='f').forEach(t=>m[t.kind+t.label]=(m[t.kind+t.label]||0)+1);return m}
+function isWin(tiles){let a=tiles.filter(t=>t.kind!=='f');if(a.length!==17)return false;let c=countsFor(a),keys=Object.keys(c);function meldsLeft(counts,need){let key=Object.keys(counts).find(k=>counts[k]>0);if(!key)return need===0;if(need<=0)return false;
+if(counts[key]>=3){counts[key]-=3;if(meldsLeft(counts,need-1))return true;counts[key]+=3}
+let kind=key[0],num=+key.slice(1);if(['m','b','d'].includes(kind)&&num<=7){let k2=kind+(num+1),k3=kind+(num+2);if(counts[key]>0&&counts[k2]>0&&counts[k3]>0){counts[key]--;counts[k2]--;counts[k3]--;if(meldsLeft(counts,need-1))return true;counts[key]++;counts[k2]++;counts[k3]++}}
+return false}
+for(let k of keys)if(c[k]>=2){c[k]-=2;if(meldsLeft(c,5))return true;c[k]+=2}return false}
+function nextTurn(){turn=(turn+1)%4;selected=null;if(wall.length===0){endDraw();return}render();if(turn>=humans)botTurn();else humanDraw()}
+async function humanDraw(){if(over||turn>=humans)return;if(hands[turn].length===16){await new Promise(r=>setTimeout(r,180));draw(turn);render()} }
+function draw(p){if(!wall.length){endDraw();return}let t=wall.pop();hands[p].push(t);sort(hands[p]);soundFx(440,.05);log((p===0?'你':p<humans?'玩家'+(p+1):'電腦')+'摸牌。')}
+async function botTurn(){if(over)return;await new Promise(r=>setTimeout(r,600));if(over)return;if(hands[turn].length===16)draw(turn);if(isWin(hands[turn])){finish(turn,false);return}await new Promise(r=>setTimeout(r,450));let h=hands[turn];let discard=h[Math.floor(Math.random()*h.length)];h.splice(h.indexOf(discard),1);discards[turn].push(discard);log('電腦'+(turn-humans+1)+' 打出 '+discard.label);soundFx(300,.07);nextTurn()}
+function finish(p,drawn=true){over=true;let winName=p<humans?(p===0?'你':'玩家'+(p+1)):'電腦'+(p-humans+1);let delta=stake*3;cash[p]+=delta;for(let i=0;i<4;i++)if(i!==p)cash[i]=Math.max(0,cash[i]-stake);render();$('resultHead').textContent=p===0?'🎉 恭喜胡牌！':winName+' 胡牌';$('resultText').textContent=winName+(drawn?'自摸胡牌！':'胡牌！')+' 本局結算：胡牌者獲得其他三家各 '+stake+' 點，目前你的資金為 '+cash[0].toLocaleString()+' 點。';$('result').classList.remove('hidden');soundFx(850,.25,'sine')}
+function endDraw(){over=true;$('status').textContent='流局！牌牆已摸完。';$('resultHead').textContent='本局流局';$('resultText').textContent='牌牆已摸完，本局不計輸贏。你的資金：'+cash[0].toLocaleString()+' 點。';$('result').classList.remove('hidden');render()}
+$('discard').onclick=()=>{if(selected===null)return;let h=hands[turn],i=h.findIndex(t=>t.id===selected);if(i<0)return;let t=h.splice(i,1)[0];discards[turn].push(t);log((turn===0?'你':'玩家'+(turn+1))+' 打出 '+t.label);selected=null;soundFx(300,.07);nextTurn()};
+$('win').onclick=()=>{if(isWin(hands[turn]))finish(turn,true)};
+$('sort').onclick=()=>{sort(hands[turn]);selected=null;render()};
+function start(){humans=+$('humans').value;stake=+$('stake').value;wall=shuffle(makeWall());hands=[[],[],[],[]];discards=[[],[],[],[]];melds=[0,0,0,0];for(let j=0;j<16;j++)for(let p=0;p<4;p++)hands[p].push(wall.pop());hands.forEach(sort);turn=0;selected=null;over=false;round++;$('log').innerHTML='第 '+round+' 局開始，四家已完成配牌。';$('discards').innerHTML='';$('result').classList.add('hidden');render();humanDraw()}
+$('new').onclick=start;$('start').onclick=()=>{$('intro').classList.add('hidden');start()};$('again').onclick=start;$('dismiss').onclick=()=>$('result').classList.add('hidden');$('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'🔊 音效開':'🔇 音效關';if(sound)soundFx(700,.08)};
+$('humans').onchange=()=>{if(!over){$('info').textContent='玩家人數設定將於下一局生效。';}};render();
+})();
+</script></body></html>

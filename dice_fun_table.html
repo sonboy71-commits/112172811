@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>骰子樂｜方桌骰寶</title>
+<style>
+:root{--gold:#e8cb82;--felt:#07553d;--dark:#071d16}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 20%,#1d4032,#071710 75%);color:#f8f3e5;font-family:system-ui,"Noto Sans TC",sans-serif;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;background:#061710d9;border-bottom:1px solid #ffffff24;gap:12px}
+h1{font-size:clamp(21px,3vw,30px);margin:0;letter-spacing:2px}.muted{color:#c5d8cc;font-size:12px}
+.money{color:#f5d98f;font-weight:850;font-variant-numeric:tabular-nums}
+main{max-width:1120px;margin:auto;padding:14px}
+button,select{font:inherit}button{border:0;border-radius:9px;padding:10px 15px;background:var(--gold);color:#302719;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #98753b;transition:.12s}button:hover{filter:brightness(1.08);transform:translateY(-1px)}button:disabled{opacity:.4;cursor:not-allowed;transform:none}.ghost{background:#174331;color:#f7f0df;border:1px solid #d8c28a66;box-shadow:none}.redbtn{background:#873b37;color:white;box-shadow:0 3px 0 #4d211e}
+.toolbar{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.toolbar label{font-size:13px;color:#dce7df}.toolbar select{padding:8px;border:0;border-radius:7px;background:#f7f1e2;color:#222}
+.table{position:relative;min-height:570px;padding:18px;border:12px solid #684329;border-radius:34px;background:radial-gradient(ellipse,#0d7651 0%,#07533a 70%,#043b2b 100%);box-shadow:inset 0 0 0 3px #bd9251,0 18px 40px #0008;overflow:hidden}
+.table:before{content:"";position:absolute;inset:12px;border:1px solid #e2ca8a55;border-radius:24px;pointer-events:none}
+.brand{position:absolute;top:20px;left:50%;transform:translateX(-50%);font: bold 20px Georgia,serif;letter-spacing:5px;color:#f1d797;white-space:nowrap}
+.seats{position:absolute;inset:0;pointer-events:none}.seat{position:absolute;text-align:center;min-width:120px;text-shadow:0 2px 3px #001}.seat .nm{font-weight:850}.seat .cash{font-size:12px;color:#d6e5d9}.seat.active .nm{color:#ffe39a}.seat.active .nm:after{content:" ●";font-size:10px;color:#a4f0ba}
+.s0{bottom:17px;left:50%;transform:translateX(-50%)}.s1{top:55px;left:50%;transform:translateX(-50%)}.s2{left:25px;top:48%;transform:translateY(-50%)}.s3{right:25px;top:48%;transform:translateY(-50%)}
+.center{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:520px;padding:50px 0 100px}
+.message{padding:8px 16px;border:1px solid #e1c98577;background:#002b1caa;border-radius:22px;margin:12px 0 16px;font-size:14px;text-align:center}
+.dice-row{display:flex;gap:16px;justify-content:center;align-items:center;min-height:125px}
+.die{width:clamp(70px,10vw,94px);aspect-ratio:1;background:linear-gradient(145deg,#fffefa,#dcd8cc);border-radius:17px;box-shadow:0 7px 0 #aaa69b,0 12px 20px #0019,inset 0 2px 5px white;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:13px;gap:3px;transform:rotate(var(--rot,0deg));transition:transform .2s}
+.dot{width:13px;height:13px;border-radius:50%;background:#18221e;align-self:center;justify-self:center;box-shadow:inset 0 1px 2px #0008}.dot.hide{visibility:hidden}
+.die.rolling{animation:shake .11s infinite alternate}@keyframes shake{from{transform:rotate(-9deg) translateY(-3px)}to{transform:rotate(9deg) translateY(3px)}}
+.total{font-size:clamp(19px,3vw,27px);font-weight:900;color:#f5d991;margin-top:13px}
+.bet-panel{display:grid;grid-template-columns:1.1fr 1fr;gap:12px;margin-top:12px}
+.panel{background:#09271e;border:1px solid #c7ad6b66;border-radius:13px;padding:13px}.panel h3{margin:0 0 10px;color:#f1d796;font-size:15px}
+.bet-options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.bet{background:#154432;color:#f5f0df;border:1px solid #d7c08066;box-shadow:none;padding:11px 7px;font-size:13px}.bet.chosen{background:#e6c77a;color:#2b2519;border-color:#fff1bd}
+.stake-row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.chip{border-radius:50%;width:43px;height:43px;padding:0;background:#e8d38f;border:4px dashed #99793d;color:#352b19;box-shadow:0 3px 0 #826334;font-size:11px}.chip.chosen{outline:3px solid white;outline-offset:2px}.bet-summary{font-size:13px;color:#d6e3d8;line-height:1.7;margin-top:9px}
+.action-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:13px}
+.log{max-height:100px;overflow:auto;color:#cbd9ce;font-size:12px;line-height:1.7}
+@media(max-width:680px){.table{min-height:510px;border-width:8px;padding:8px}.center{min-height:460px;padding:58px 0 90px}.s2{left:4px}.s3{right:4px}.seat{min-width:88px}.bet-panel{grid-template-columns:1fr}.die{width:68px;padding:9px}.dot{width:11px;height:11px}.brand{font-size:16px;letter-spacing:2px}}
+.overlay{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:5;padding:18px}.modal{width:min(440px,100%);background:#0b2e22;border:2px solid #c6a762;border-radius:18px;padding:22px;text-align:center;box-shadow:0 18px 60px #0009}.modal h2{color:#f1d796;margin:0 0 8px}.modal p{color:#d7e2d8;line-height:1.65}.modal button{margin:5px}.hide{display:none!important}
+</style></head>
+<body>
+<header><div><h1>🎲 方桌骰子樂</h1><div class="muted">DICE TABLE · 三顆骰子趣味對戰</div></div><div class="muted">我的資金 <span class="money" id="topCash">10,000</span></div></header>
+<main>
+<div class="toolbar">
+<label>玩家人數 <select id="players"><option value="1">1 人（你＋電腦莊家）</option><option value="2">2 人</option><option value="3">3 人</option><option value="4">4 人</option></select></label>
+<label>每局底注 <select id="base"><option>100</option><option selected>500</option><option>1000</option></select></label>
+<button id="reset" class="ghost">重新開始</button><button id="sound">🔊 音效開</button>
+</div>
+<section class="table">
+<div class="brand">♠ DICE CLUB ♦</div>
+<div class="seats" id="seats"></div>
+<div class="center">
+<div class="message" id="message">選擇下注項目與金額，按下「開始擲骰」</div>
+<div class="dice-row" id="diceRow"></div>
+<div class="total" id="total">等待擲骰</div>
+<div class="muted" id="outcome">三顆骰子 · 大小／單雙／圍骰</div>
+<div class="action-row"><button id="roll">🎲 開始擲骰</button><button class="ghost" id="clear">清除下注</button></div>
+</div></section>
+<div class="bet-panel">
+<section class="panel"><h3>選擇下注項目</h3><div class="bet-options" id="bets">
+<button class="bet chosen" data-bet="big">大（11–17）</button><button class="bet" data-bet="small">小（4–10）</button><button class="bet" data-bet="odd">單數</button><button class="bet" data-bet="even">雙數</button><button class="bet" data-bet="triple">圍骰</button><button class="bet" data-bet="any">任意三條</button>
+</div><div class="bet-summary" id="betDesc">大：三顆骰子總和 11 至 17，且非三顆相同即獲勝。</div></section>
+<section class="panel"><h3>下注金額</h3><div class="stake-row" id="chips"><button class="chip chosen" data-v="100">100</button><button class="chip" data-v="500">500</button><button class="chip" data-v="1000">1K</button><button class="chip" data-v="2000">2K</button><button class="chip" data-v="5000">5K</button></div><div class="bet-summary" id="betInfo">目前下注：大 · 100 元<br>可用資金：10,000 元</div></section>
+</div>
+<section class="panel" style="margin-top:12px"><h3>遊戲紀錄</h3><div class="log" id="log">歡迎來到方桌骰子樂！選擇下注項目及金額開始遊戲。</div><div class="muted" style="margin-top:8px">規則說明：使用三顆六面骰。大／小與單／雙遇到圍骰（3 顆相同）不計勝；圍骰及任意三條為特殊下注。此版本為娛樂點數遊戲，不涉及เงินจริง。</div></section>
+</main>
+<div class="overlay" id="welcome"><div class="modal"><h2>🎲 歡迎來到方桌骰子樂</h2><p>初始資金 10,000 點。選擇下注項目及金額，擲出三顆骰子，挑戰你的運氣！可設定 1 至 4 位玩家。</p><button id="enter">開始遊戲</button></div></div>
+<div class="overlay hide" id="result"><div class="modal"><h2 id="resultHead">擲骰結果</h2><p id="resultBody"></p><button id="next">再玩一局</button></div></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+let cash=[10000,10000,10000,10000],count=1,bet='big',amount=100,sound=true,busy=false,round=0;
+const names={big:'大（11–17）',small:'小（4–10）',odd:'單數',even:'雙數',triple:'圍骰',any:'任意三條'};
+const desc={big:'大：總和 11 至 17，且非三顆相同即獲勝。',small:'小：總和 4 至 10，且非三顆相同即獲勝。',odd:'單數：三顆骰子總和為奇數，圍骰不計勝。',even:'雙數：三顆骰子總和為偶數，圍骰不計勝。',triple:'圍骰：三顆骰子點數完全相同，賠率 30 倍。',any:'任意三條：擲出任一種三顆相同，賠率 5 倍。'};
+function tone(f=440,d=.08,type='triangle'){if(!sound)return;try{let C=window.AudioContext||window.webkitAudioContext,c=tone.c||(tone.c=new C()),o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.08,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+d);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+d)}catch(e){}}
+function log(s){$('log').innerHTML=s+'<br>'+$('log').innerHTML}
+function renderSeats(){count=+$('players').value;$('seats').innerHTML=Array.from({length:count},(_,i)=>`<div class="seat s${i} ${i===0?'active':''}"><div class="nm">${i===0?'你':'玩家 '+(i+1)}</div><div class="cash">$${cash[i].toLocaleString()}</div></div>`).join('');$('topCash').textContent=cash[0].toLocaleString();updateBet()}
+function updateBet(){$('betDesc').textContent=desc[bet];$('betInfo').innerHTML=`目前下注：${names[bet]} · ${amount.toLocaleString()} 點<br>可用資金：${cash[0].toLocaleString()} 點`;$('roll').disabled=busy||amount>cash[0]||cash[0]<=0}
+function dieFace(n){let spots={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};return `<div class="die" style="--rot:${Math.random()*8-4}deg">${Array.from({length:9},(_,i)=>`<span class="dot ${spots[n].includes(i)?'':'hide'}"></span>`).join('')}</div>`}
+function clearDice(){$('diceRow').innerHTML=dieFace(1)+dieFace(1)+dieFace(1);$('total').textContent='等待擲骰';$('outcome').textContent='三顆骰子 · 大小／單雙／圍骰'}
+function payout(d){let sum=d.reduce((a,b)=>a+b,0),triple=d.every(x=>x===d[0]),win=false,mult=1;
+if(bet==='big')win=sum>=11&&sum<=17&&!triple;
+if(bet==='small')win=sum>=4&&sum<=10&&!triple;
+if(bet==='odd')win=sum%2===1&&!triple;
+if(bet==='even')win=sum%2===0&&!triple;
+if(bet==='triple'){win=triple&&d[0]===d[1]&&d[1]===d[2];mult=30}
+if(bet==='any'){win=triple;mult=5}
+return {sum,triple,win,mult}}
+async function roll(){if(busy||amount>cash[0]||cash[0]<=0)return;busy=true;cash[0]-=amount;renderSeats();updateBet();$('message').textContent='骰子正在滾動…';$('outcome').textContent='祝你好運！';$('diceRow').innerHTML=dieFace(2)+dieFace(5)+dieFace(3);$('diceRow').querySelectorAll('.die').forEach(e=>e.classList.add('rolling'));for(let i=0;i<12;i++){tone(190+Math.random()*130,.035,'square');await new Promise(r=>setTimeout(r,65))}
+let d=[1,2,3].map(()=>1+Math.floor(Math.random()*6));$('diceRow').innerHTML=d.map(dieFace).join('');let r=payout(d),net=r.win?amount*r.mult:0;cash[0]+=net;round++;busy=false;let resultText=`點數 ${d.join('、')}，總和 ${r.sum}。${r.triple?'出現圍骰！':''}`;$('total').textContent=`總和 ${r.sum}`;$('outcome').textContent=resultText;$('message').textContent=r.win?`🎉 恭喜！${names[bet]} 下注成功，獲得 ${net.toLocaleString()} 點！`:'本次未中，再接再厲！';log(`第 ${round} 局：${d.join('-')}（${r.sum} 點）｜${names[bet]} ${r.win?'獲勝 +'+net:'未中 -'+amount} 點`);tone(r.win?780:190,.22,r.win?'sine':'sawtooth');renderSeats();updateBet();$('resultHead').textContent=r.win?'🎉 恭喜中獎！':'本局未中';$('resultBody').textContent=`骰子：${d.join('、')}，總和 ${r.sum}。${r.win?`下注 ${amount} 點，派彩 ${net} 點。`:`本局損失 ${amount} 點。`}目前資金：${cash[0].toLocaleString()} 點。`;$('result').classList.remove('hide')}
+$('bets').querySelectorAll('.bet').forEach(b=>b.onclick=()=>{bet=b.dataset.bet;$('bets').querySelectorAll('.bet').forEach(x=>x.classList.toggle('chosen',x===b));updateBet()});
+$('chips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{amount=+b.dataset.v;$('chips').querySelectorAll('.chip').forEach(x=>x.classList.toggle('chosen',x===b));updateBet()});
+$('roll').onclick=roll;$('clear').onclick=()=>{bet='big';amount=100;$('bets').querySelectorAll('.bet').forEach(x=>x.classList.toggle('chosen',x.dataset.bet===bet));$('chips').querySelectorAll('.chip').forEach(x=>x.classList.toggle('chosen',+x.dataset.v===amount));updateBet()};
+$('players').onchange=renderSeats;$('reset').onclick=()=>{cash=[10000,10000,10000,10000];round=0;$('log').textContent='已重置資金，祝你手氣旺！';clearDice();renderSeats();tone(600,.1)};
+$('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'🔊 音效開':'🔇 音效關';if(sound)tone(650,.08)};
+$('enter').onclick=()=>{$('welcome').classList.add('hide');tone(600,.1)};$('next').onclick=()=>{$('result').classList.add('hide');if(cash[0]<=0){$('message').textContent='資金不足，請重新開始遊戲。';$('roll').disabled=true}else $('message').textContent='選擇下注項目與金額，開始下一局。'};clearDice();renderSeats();
+})();
+</script></body></html>
